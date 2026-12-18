@@ -32,7 +32,7 @@ Sous Windows, utilise `py -3 build.py`. Le jeu et la compilation fonctionnent sa
 | [Crash Club](https://sambel.github.io/crash-club/#miami) | Choisis le véhicule avec ← → et la carte avec M. Espace pour foncer puis exploser. En vol, J/L, I/K et U/O contrôlent les rotations. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
 | [Salon GP](https://sambel.github.io/crash-club/#salon) | ↑ pour accélérer, ↓ en virage pour déraper, Espace pour bousculer. Reste à l’écran. | [salon.js](salon.js), [play.js](play.js) |
 | [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Trois tours. Flèches pour conduire, Espace pour déraper et Maj pour le turbo SOS quand il est proposé. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
-| [Robo Raid](https://sambel.github.io/crash-club/#raid) | Tir à la première personne sur trois étages. ZQSD ou flèches pour bouger, souris pour viser, clic ou Espace pour tirer, Maj pour glisser. Vise les parties lumineuses et garde le canon dans la zone dorée. [Fiche du jeu](docs/ROBO-RAID.md). | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
+| [Robo Raid](https://sambel.github.io/crash-club/#raid) | Tir à la première personne sur trois étages. ZQSD ou flèches pour bouger, souris pour viser, clic ou Espace pour tirer, Maj pour glisser. Vise les parties lumineuses, garde le canon dans la zone dorée et ramasse armes et boulons. [Fiche du jeu](docs/ROBO-RAID.md). | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
 
 **Cartes Crash Club** — [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Autoroute](https://sambel.github.io/crash-club/#highway)
 

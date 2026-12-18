@@ -32,6 +32,12 @@ const duel = fixture('duel.html', [['#####', '#.w.#', '#...#', '#...#', '##P##',
 // Couloir d'une case : le robot reste caché derrière la caisse, puis derrière le baril.
 const cover = fixture('cover.html', [['###', '#w#', '#.#', '#x#', '#.#', '#.#', '#P#', '###']])
 const barrel = fixture('barrel.html', [['###', '#w#', '#b#', '#.#', '#.#', '#P#', '###']])
+// Armes posées juste devant le départ (f confettis, r pétards, z zappeur).
+const confetti = fixture('confetti.html', [['###', '#w#', '#.#', '#x#', '#.#', '#f#', '#P#', '###']])
+const petard = fixture('petard.html', [['###', '#w#', '#.#', '#.#', '#r#', '#P#', '###']])
+const zappeur = fixture('zappeur.html', [['#######', '#.....#', '#.www.#', '#.....#', '#.....#', '###z###', '###P###', '#######']])
+// Robot à sept cases devant, décalé d'une case : hors du viseur sans aide à la visée.
+const offset = fixture('offset.html', [['#####', '#..w#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '##P##', '#####']])
 const empty = fixture('empty.html', [['#####', '#...#', '#...#', '##P##', '#####']])
 const mini = ['#######', '#Pc.KE#', '#######']
 const chain = fixture('chain.html', [mini, mini, mini])
@@ -61,17 +67,70 @@ async function run() {
     await page.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 12000 })
     await page.keyboard.up('Space')
     assert.ok(await score(page) >= 200, 'la destruction doit rapporter au moins 200 points')
-    console.log('OK duel')
+    // Butin : les boulons lâchés par le robot (à trois cases) filent d'eux-mêmes vers le joueur,
+    // qui n'avance que d'une demi-case puis s'arrête, et rapportent des points.
+    const afterKill = await score(page)
+    await page.keyboard.down('KeyW')
+    await page.waitForTimeout(150)
+    await page.keyboard.up('KeyW')
+    await page.waitForFunction(s => Number(document.querySelector('#score').textContent) > s, afterKill, { timeout: 4000 })
+    console.log('OK duel et boulons')
 
-    // Une caisse devant le robot arrête les tirs : aucun point, le robot reste debout.
+    // Une caisse devant le robot arrête les tirs tant qu'elle tient (8 points de vie, soit plus
+    // que les 5 premiers tirs) ; une fois brisée, le robot qu'elle cachait peut être détruit.
     await page.goto(cover)
     await page.click('#go')
     await page.keyboard.down('Space')
-    await page.waitForTimeout(1500)
-    await page.keyboard.up('Space')
+    await page.waitForTimeout(650)
     assert.equal(await score(page), 0)
     assert.match(await page.textContent('#floor'), /1 ROBOT/)
+    await page.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 12000 })
+    await page.keyboard.up('Space')
     console.log('OK caisse')
+
+    // Confettis : ramassés en marchant ; un seul tir de neuf plombs brise la caisse, puis le
+    // robot tombe en quelques tirs.
+    await page.goto(confetti)
+    await page.click('#go')
+    await page.keyboard.down('KeyW')
+    await page.waitForSelector('#arm:not([hidden])')
+    await page.keyboard.up('KeyW')
+    assert.equal(await page.textContent('#arm'), 'CONFETTIS · 14')
+    await page.keyboard.down('Space')
+    await page.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 8000 })
+    await page.keyboard.up('Space')
+    const left = Number((await page.textContent('#arm')).split('· ')[1])
+    assert.ok(left >= 9, `trop de tirs pour la caisse et le robot (${14 - left})`)
+    console.log('OK confettis')
+
+    // Pétards : une seule bombe suffit à détruire le robot du bout du couloir.
+    await page.goto(petard)
+    await page.click('#go')
+    await page.keyboard.down('KeyW')
+    await page.waitForSelector('#arm:not([hidden])')
+    await page.keyboard.up('KeyW')
+    // Un tir unique : touche tenue 100 ms (une image au moins), moins que la cadence de 0,5 s.
+    await page.keyboard.down('Space')
+    await page.waitForTimeout(100)
+    await page.keyboard.up('Space')
+    await page.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 4000 })
+    assert.equal(await page.textContent('#arm'), 'PÉTARDS · 7')
+    // Vider l'arme ramène au blaster : l'indicateur disparaît.
+    await page.keyboard.down('Space')
+    await page.waitForSelector('#arm', { state: 'hidden', timeout: 6000 })
+    await page.keyboard.up('Space')
+    console.log('OK pétards')
+
+    // Zappeur : la décharge rebondit sur les trois robots alignés, qui tombent ensemble.
+    await page.goto(zappeur)
+    await page.click('#go')
+    await page.keyboard.down('KeyW')
+    await page.waitForSelector('#arm:not([hidden])')
+    await page.keyboard.up('KeyW')
+    await page.keyboard.down('Space')
+    await page.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 2500 })
+    await page.keyboard.up('Space')
+    console.log('OK zappeur')
 
     // Le baril se vise : il explose et détruit le robot caché derrière lui.
     await page.goto(barrel)
@@ -174,6 +233,19 @@ async function run() {
     await touch('touchEnd', [stick, aimer, button])
     await touchPage.waitForSelector('#stick', { state: 'hidden' })
     console.log('OK tactile')
+
+    // Aide à la visée au doigt : le robot décalé est rattrapé par le viseur pendant le tir.
+    const assistPage = watch(await phone.newPage())
+    await assistPage.goto(offset)
+    await assistPage.tap('#go')
+    const fire2 = await assistPage.locator('#fire').boundingBox()
+    await cdp.detach()
+    const cdp2 = await phone.newCDPSession(assistPage)
+    const hold = { x: fire2.x + fire2.width / 2, y: fire2.y + fire2.height / 2, id: 7 }
+    await cdp2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [hold] })
+    await assistPage.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 8000 })
+    await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [hold] })
+    console.log('OK aide à la visée')
     await phone.close()
 
     assert.deepEqual(errors, [])
