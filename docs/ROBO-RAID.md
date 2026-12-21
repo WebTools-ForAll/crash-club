@@ -8,8 +8,8 @@ Robo Raid is a pixel art first-person shooter. Infiltrate a neon-lit robot facto
 
 | Action | Keyboard and mouse | Touchscreen | Gamepad |
 | --- | --- | --- | --- |
-| Move | WASD (ZQSD on AZERTY) or ↑ ↓ | Touch with your left thumb to bring up the joystick under it | Left stick |
-| Aim, including up and down | Mouse with pointer lock or ← → | Drag on the right half of the screen in any direction | Right stick |
+| Move | WASD (ZQSD on AZERTY) or the arrows. ← → sidestep | Touch with your left thumb to bring up the joystick under it | Left stick |
+| Aim, including up and down | Mouse with pointer lock, or Q E (A E on AZERTY) to turn | Drag on the right half of the screen in any direction | Right stick |
 | Fire | Hold the left mouse button or F | Hold TIR | Right trigger or RB |
 | Jump | Space | SAUT | A |
 | Slide | Shift | GLISSER | Left trigger, LB or B |

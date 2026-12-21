@@ -18,6 +18,7 @@ Notable changes to Pixel Club. The game guide for Robo Raid is [docs/ROBO-RAID.m
 
 ### Changed
 
+- **Arrow keys sidestep.** ← → now strafe like A and D instead of turning. The mouse aims, and Q E (A E on AZERTY) turn without one.
 - **One dropped weapon at a time.** A destroyed robot drops a special weapon only when no other weapon dropped by a robot is waiting on the floor. Hordes no longer bury the floor in weapons. Bosses, crates, chests and mini-bosses keep their loot.
 - **Stronger recoil.** Every shot kicks the view and the weapon 35% harder, so heavy weapons hit harder.
 

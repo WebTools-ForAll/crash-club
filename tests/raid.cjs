@@ -621,6 +621,12 @@ async function run() {
     }
     console.log('OK tapis roulant')
 
+    // Flèches : → fait un pas de côté jusqu'à la flaque d'acide, sans tourner. Le joueur est resté devant, sur l’étage sans tapis.
+    await fun.keyboard.down('ArrowRight'); await fun.waitForTimeout(600); await fun.keyboard.up('ArrowRight')
+    await fun.waitForTimeout(900)
+    assert.ok(await hp() < 100, 'la flèche droite doit déplacer le joueur sur le côté')
+    console.log('OK pas de côté aux flèches')
+
     // Triple tir : deux tourelles fixes encadrent la ligne de tir. Le tir droit ne touche ni l'une
     // ni l'autre ; avec le triple tir, les bolts obliques les détruisent toutes les deux.
     await play(single)

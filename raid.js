@@ -2446,10 +2446,12 @@ function step(dt){
  let fwd=0,str=0,turn=0
  if(keys.has('KeyW')||keys.has('ArrowUp'))fwd++
  if(keys.has('KeyS')||keys.has('ArrowDown'))fwd--
- if(keys.has('KeyA'))str--
- if(keys.has('KeyD'))str++
- if(keys.has('ArrowLeft'))turn--
- if(keys.has('ArrowRight'))turn++
+ // ← → font des pas de côté, comme Q et D. Sans souris, A et E (les touches Q et E d'un
+ // clavier QWERTY) tournent.
+ if(keys.has('KeyA')||keys.has('ArrowLeft'))str--
+ if(keys.has('KeyD')||keys.has('ArrowRight'))str++
+ if(keys.has('KeyQ'))turn--
+ if(keys.has('KeyE'))turn++
  fwd-=stick.y;str+=stick.x
  str+=padIn.str;fwd+=padIn.fwd;turn+=padIn.turn
  const padDash=padIn.dash
